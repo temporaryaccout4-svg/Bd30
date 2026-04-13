@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body{
+  margin:0;
+  background:black;
+  color:white;
+  font-family:sans-serif;
+  overflow:hidden;
+}
+
+/* SCREEN SYSTEM (FIXED SAFE VERSION) */
+.screen{
+  display:none;
+  width:100vw;
+  height:100vh;
+  justify-content:center;
+  align-items:center;
+  flex-direction:column;
+  text-align:center;
+}
+
+.show{display:flex;}
+
+/* INPUT */
+input{
+  padding:14px;
+  width:70%;
+  border:none;
+  border-radius:15px;
+  font-size:16px;
+}
+
+button{
+  padding:14px 26px;
+  border:none;
+  border-radius:25px;
+  background:linear-gradient(45deg,#ff4d6d,#6cf);
+  color:white;
+  margin-top:10px;
+}
+
+/* PHOTO */
+#photo{
+  width:70vw;
+  height:70vw;
+  object-fit:cover;
+  border-radius:20px;
+  box-shadow:0 0 20px pink;
+}
+
+/* TEXT */
+#wish{
+  font-size:4vw;
+  line-height:1.6;
+}
+
+/* COUNT */
+#count{
+  font-size:22vw;
+  animation:pulse 0.7s infinite alternate;
+}
+
+@keyframes pulse{
+  from{transform:scale(1);}
+  to{transform:scale(1.25);}
+}
+
+/* PROPOSAL */
+#proposal{
+  width:100vw;
+  height:100vh;
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  background:black;
+  overflow:hidden;
+}
+
+#proposalImg{
+  width:90%;
+  max-height:90%;
+  object-fit:contain;
+  opacity:0;
+  transform:translateY(120px) scale(0.7);
+  transition:all 2.5s cubic-bezier(.2,.8,.2,1);
+  filter:drop-shadow(0 0 25px pink);
+}
+
+/* PARTICLES */
+.particle{
+  position:absolute;
+  width:4px;
+  height:4px;
+  background:white;
+  border-radius:50%;
+  animation:float 6s linear infinite;
+}
+
+@keyframes float{
+  from{transform:translateY(100vh);}
+  to{transform:translateY(-10vh);}
+}
+
+/* ANIMATIONS */
+@keyframes pulsePop {
+  0% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0; transform: scale(0.9); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+.paperOpen {
+  animation: paperOpen 2.5s ease forwards;
+}
+
+@keyframes paperOpen {
+  0% { transform: scaleX(0.2); opacity:0; }
+  40% { transform: scaleX(1.1); opacity:1; }
+  100% { transform: scaleX(1); opacity:1; }
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+<div id="login" class="screen show">
+  <div>
+    <h2>🔐 Enter Password</h2>
+    <input id="pass">
+    <button onclick="unlock()">Unlock</button>
+  </div>
+</div>
+
+<!-- BIRTHDAY -->
+<div id="main" class="screen">
+  <div>
+    <h2>Happy Birthday Samiksha 💖</h2>
+    <img id="photo" src="photo1.jpg">
+    <p id="wish"></p>
+    <button onclick="start()">Tap for Surprise 💖</button>
+  </div>
+</div>
+
+<!-- COUNT -->
+<div id="countScreen" class="screen">
+  <h1 id="count">5</h1>
+</div>
+
+<!-- READY SCREEN -->
+<div id="readyScreen" class="screen">
+  <h2>Are you ready? 💖</h2>
+  <button onclick="goNext()">Yes 💕</button>
+</div>
+
+<!-- MESSAGE SCREEN -->
+<div id="waitScreen" class="screen">
+  <h2>💌 Special message from your Smartie is coming...</h2>
+  <p>Stay tuned 💖</p>
+</div>
+
+<!-- PROPOSAL -->
+<div id="proposal" class="screen">
+  <img id="proposalImg" src="proposal-card.jpg">
+</div>
+
+<audio id="music" src="makhamali.mp3"></audio>
+<audio id="boom" src="boom.mp3"></audio>
+
+<script>
+
+let music=document.getElementById("music");
+let boom=document.getElementById("boom");
+
+/* SCREEN SWITCH */
+function show(id){
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("show"));
+  document.getElementById(id).classList.add("show");
+}
+
+/* PASSWORD */
+function unlock(){
+  let val=document.getElementById("pass").value.trim().toLowerCase();
+
+  if(val==="angry bird"){
+    boom.play();
+    show("main");
+    typeText();
+  }
+}
+
+/* TEXT */
+let text=`Wishing you a very happy and joyful birthday 🎂💗
+May your life always be filled with happiness, love, and success.
+May all your dreams and wishes come true.
+It’s not just your birthday… it’s the day someone special like you came into this world.
+You are my Angry Bird 🐦❤️`;
+
+let i=0;
+
+function typeText(){
+  let box=document.getElementById("wish");
+  box.innerHTML="";
+  let t=setInterval(()=>{
+    box.innerHTML+=text.charAt(i);
+    i++;
+    if(i>=text.length) clearInterval(t);
+  },65);
+}
+
+/* PHOTO */
+let photos=["photo1.jpg","photo2.jpg","photo3.jpg","photo4.jpg"];
+
+setInterval(()=>{
+  let img=document.getElementById("photo");
+  if(!img) return;
+  img.src=photos[Math.floor(Math.random()*photos.length)];
+},3000);
+
+/* START (MUSIC STARTS HERE) */
+function start(){
+
+  music.loop=true;
+  music.play(); // 🎧 MUSIC STARTS HERE
+
+  show("countScreen");
+
+  let c=5;
+
+  let t=setInterval(()=>{
+    c--;
+    document.getElementById("count").innerText=c;
+
+    if(c===0){
+      clearInterval(t);
+      show("readyScreen");
+    }
+  },1000);
+}
+
+/* NEXT STEP */
+function goNext(){
+
+  show("waitScreen");
+
+  setTimeout(()=>{
+    showProposal();
+  },3500);
+
+}
+
+/* PARTICLES */
+function createParticles(){
+  for(let i=0;i<30;i++){
+    let d=document.createElement("div");
+    d.className="particle";
+    d.style.left=Math.random()*100+"%";
+    document.body.appendChild(d);
+  }
+}
+
+/* PROPOSAL */
+function showProposal(){
+
+  show("proposal");
+  createParticles();
+
+  let img=document.getElementById("proposalImg");
+
+  setTimeout(()=>{
+    img.style.opacity="1";
+    img.style.transform="translateY(0) scale(1)";
+  },400);
+
+  setTimeout(()=>{
+    img.style.animation="pulsePop 0.5s ease 2";
+  },2500);
+
+  setTimeout(()=>{
+    img.classList.add("paperOpen");
+  },3500);
+}
+
+</script>
+
+</body>
+</html>
